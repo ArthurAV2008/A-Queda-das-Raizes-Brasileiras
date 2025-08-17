@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Queda das Raízes Brasileiras</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <h1 id="títuloDoJogo">A Queda das Raízes Brasileiras</h1>
+
+    <!-- Botão de Iniciar o jogo -->
+    <button id="botãoComeçar">Começar</button>
+
+    <!-- Cartas do jogo -->
+<h2 id="títuloCartas" style="display: none;">Cartas do jogo</h2>
+<div id="areaCartas" style="display: none;" class="cartas-container">
+    <div class="carta carta-amazonia" onclick="mostrarPergunta(0)">
+        Amazônia <span class="contador">20</span>
+    </div>
+    <div class="carta carta-cerrado" onclick="mostrarPergunta(1)">
+        Cerrado <span class="contador">20</span>
+    </div>
+    <div class="carta carta-pantanal" onclick="mostrarPergunta(2)">
+        Pantanal <span class="contador">20</span>
+    </div>
+    <div class="carta carta-caatinga" onclick="mostrarPergunta(3)">
+        Caatinga <span class="contador">20</span>
+    </div>
+    <div class="carta carta-pampa" onclick="mostrarPergunta(4)">
+        Pampa <span class="contador">20</span>
+    </div>
+    <div class="carta carta-mata" onclick="mostrarPergunta(5)">
+        Mata Atlântica <span class="contador">20</span>
+    </div>
+</div>
+
+    <!-- Container de perguntas -->
+    <div id="perguntaContainer" class="pergunta-container" style="display: none;">
+        <div id="perguntaTexto" class="pergunta-texto"></div>
+        <div id="alternativasContainer" class="alternativas-container"></div>
+        <button class="fechar-pergunta" onclick="fecharPergunta()">Fechar</button>
+    </div>
+
+    <!-- Botões de controle -->
+    <div id="parteBotaoReiniciar" style="display: none;">
+        <button onclick="reiniciarJogo()">Reiniciar</button>
+    </div>
+
+    <div id="parteBotaoVoltar" style="display: none;">
+        <button onclick="voltarInicio()">Voltar</button>
+    </div>
+
+    <footer>
+  <p>Site feito por: <strong>Arthur de Avila Velho</strong></p>
+  <p>Perguntas pesquisadas e feitas por: 
+    <strong>Augusto Costenaro Velho</strong>, 
+    <strong>Bernardo Silva Ferreira</strong>, 
+    <strong>Leonardo Gabriel Matté</strong> e 
+    <strong>Wesley Matté</strong>
+    <p>Turma: <strong>201</strong></p>
+  </p>
+</footer>
+
+    <script>
+        // Perguntas organizadas por bioma
+        const perguntasPorBioma = {
+            amazonia: [
+                {
+                    pergunta: "Qual é a principal causa do desmatamento na Amazônia?",
+                    alternativas: ["Expansão urbana", "Agricultura e pecuária", "Mineração artesanal", "Turismo descontrolado"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual porcentagem da Amazônia já foi desmatada até 2023?",
+                    alternativas: ["10%", "20%", "30%", "40%"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual estado brasileiro tem o maior índice de desmatamento na Amazônia?",
+                    alternativas: ["Amazonas", "Pará", "Rondônia", "Mato Grosso"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é o 'arco do desmatamento' na Amazônia?",
+                    alternativas: ["Uma área de reflorestamento", "Região de maior destruição da floresta", "Uma reserva indígena", "Um parque nacional"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no ciclo da água na Amazônia?",
+                    alternativas: ["Aumenta as chuvas", "Reduz a umidade e afeta o clima", "Não tem efeito significativo", "Causa enchentes permanentes"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual organização monitora o desmatamento na Amazônia via satélite?",
+                    alternativas: ["NASA", "INPE (Instituto Nacional de Pesquisas Espaciais)", "Greenpeace", "ONU"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é a 'grilagem de terras' na Amazônia?",
+                    alternativas: ["Cultivo de grilos", "Falsificação de documentos para tomar terras públicas", "Criação de gado em áreas protegidas", "Venda legal de terras"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o papel das queimadas no desmatamento amazônico?",
+                    alternativas: ["Limpar áreas para agricultura", "Renovar a floresta naturalmente", "Aumentar a biodiversidade", "Nenhum, são sempre acidentais"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual tratado internacional busca proteger a Amazônia?",
+                    alternativas: ["Protocolo de Kyoto", "Acordo de Paris", "Convenção da Biodiversidade", "Tratado de Cooperação Amazônica"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é a consequência do desmatamento para os povos indígenas?",
+                    alternativas: ["Melhoria na qualidade de vida", "Perda de território e cultura", "Aumento de empregos formais", "Nenhuma"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual bioma faz fronteira com a Amazônia e também sofre desmatamento?",
+                    alternativas: ["Caatinga", "Cerrado", "Pampa", "Pantanal"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é o Código Florestal em relação à Amazônia?",
+                    alternativas: ["Lei que proíbe qualquer desmatamento", "Norma que define áreas de preservação e uso agrícola", "Um tratado internacional", "Nenhuma das anteriores"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal produto agrícola ligado ao desmatamento na Amazônia?",
+                    alternativas: ["Café", "Soja", "Cana-de-açúcar", "Trigo"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que são 'florestas secundárias' na Amazônia?",
+                    alternativas: ["Florestas plantadas pelo homem", "Áreas que se regeneram após desmatamento", "Florestas em áreas alagadas", "Nenhuma das anteriores"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual país vizinho também tem Amazônia e sofre com desmatamento?",
+                    alternativas: ["Argentina", "Peru", "Chile", "Uruguai"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no aquecimento global?",
+                    alternativas: ["Reduz o efeito estufa", "Libera CO₂ armazenado nas árvores", "Não tem relação", "Aumenta a umidade global"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é o Programa Amazônia Sustentável?",
+                    alternativas: ["Um plano para aumentar o desmatamento", "Uma iniciativa de conservação e desenvolvimento sustentável", "Um projeto de mineração", "Nenhuma das anteriores"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual animal é símbolo da luta contra o desmatamento na Amazônia?",
+                    alternativas: ["Onça-pintada", "Arara-azul", "Mico-leão-dourado", "Tamanduá-bandeira"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal rio afetado pelo desmatamento na Amazônia?",
+                    alternativas: ["Rio São Francisco", "Rio Amazonas", "Rio Paraná", "Rio Tietê"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é o Fundo Amazônia?",
+                    alternativas: ["Um programa de incentivo ao agronegócio", "Um fundo internacional para conservação da floresta", "Um imposto sobre a terra", "Nenhuma das anteriores"],
+                    resposta: 1
+                }
+            ],
+            cerrado: [
+                {
+                    pergunta: "Por que o Cerrado é chamado de 'berço das águas'?",
+                    alternativas: ["Porque tem muitos lagos", "Porque abriga nascentes de rios importantes", "Porque chove muito", "Porque é úmido o ano todo"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é a principal causa do desmatamento no Cerrado?",
+                    alternativas: ["Mineração", "Expansão da soja e pecuária", "Urbanização", "Turismo"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual porcentagem do Cerrado já foi desmatada?",
+                    alternativas: ["30%", "50%", "70%", "90%"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no Cerrado para a agricultura?",
+                    alternativas: ["Aumenta a fertilidade do solo permanentemente", "Causa erosão e perda de nutrientes", "Não tem impacto", "Aumenta as chuvas"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o bioma mais ameaçado após a Amazônia?",
+                    alternativas: ["Mata Atlântica", "Cerrado", "Caatinga", "Pantanal"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é a 'conversão do Cerrado' em terras agrícolas?",
+                    alternativas: ["Reflorestamento", "Transformação em plantações e pastagens", "Criação de parques nacionais", "Nenhuma das anteriores"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal produto agrícola associado ao desmatamento do Cerrado?",
+                    alternativas: ["Café", "Soja", "Laranja", "Cacau"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no Cerrado para a biodiversidade?",
+                    alternativas: ["Aumenta o número de espécies", "Reduz habitats e leva à extinção", "Não tem efeito", "Melhora a reprodução animal"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal aquífero localizado sob o Cerrado?",
+                    alternativas: ["Guarani", "Alter do Chão", "Urucuia", "Amazonas"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal estratégia de conservação do Cerrado?",
+                    alternativas: ["Expansão da agropecuária", "Criação de unidades de conservação", "Mineração sustentável", "Nenhuma"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual animal típico do Cerrado está ameaçado pelo desmatamento?",
+                    alternativas: ["Lobo-guará", "Onça-pintada", "Boto-cor-de-rosa", "Arara-azul"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal tipo de vegetação do Cerrado?",
+                    alternativas: ["Floresta densa", "Savana", "Desertos", "Manguezais"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal fator que dificulta a proteção do Cerrado?",
+                    alternativas: ["Falta de leis ambientais", "Pressão do agronegócio", "Excesso de chuvas", "Nenhum"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no regime de chuvas no Cerrado?",
+                    alternativas: ["Aumenta as chuvas", "Reduz a umidade e altera o clima", "Não tem efeito", "Causa furacões"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal rio que nasce no Cerrado?",
+                    alternativas: ["Rio Amazonas", "Rio São Francisco", "Rio Paraná", "Rio Tietê"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que é o 'MATOPIBA', região crítica do Cerrado?",
+                    alternativas: ["Área de preservação", "Fronteira agrícola em expansão", "Reserva indígena", "Nenhuma das anteriores"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal desafio para o reflorestamento do Cerrado?",
+                    alternativas: ["Solo pobre", "Falta de sementes", "Resistência do agronegócio", "Nenhum"],
+                    resposta: 2
+                },
+                {
+                    pergunta: "Qual é a principal técnica de desmatamento ilegal no Cerrado?",
+                    alternativas: ["Corte seletivo", "Queimadas", "Mineração subterrânea", "Nenhuma"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é a principal consequência da perda do Cerrado para o Brasil?",
+                    alternativas: ["Aumento da produção agrícola", "Redução dos recursos hídricos", "Mais empregos", "Nenhuma"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é a principal política pública para proteger o Cerrado?",
+                    alternativas: ["Código Florestal", "Lei da Mata Atlântica", "Política Nacional do Meio Ambiente", "Nenhuma"],
+                    resposta: 0
+                }
+            ],
+            mata: [
+                {
+                    pergunta: "Qual é o bioma mais desmatado do Brasil?",
+                    alternativas: ["Amazônia", "Cerrado", "Mata Atlântica", "Pantanal"],
+                    resposta: 2
+                },
+                {
+                    pergunta: "Quanto resta da Mata Atlântica original?",
+                    alternativas: ["5%", "12%", "25%", "50%"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é a principal causa histórica do desmatamento na Mata Atlântica?",
+                    alternativas: ["Mineração", "Expansão urbana e agrícola", "Turismo", "Queimadas naturais"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual animal símbolo da Mata Atlântica está criticamente ameaçado?",
+                    alternativas: ["Onça-pintada", "Mico-leão-dourado", "Arara-azul", "Tamanduá-bandeira"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual cidade brasileira cresceu sobre a Mata Atlântica?",
+                    alternativas: ["Manaus", "Rio de Janeiro", "Brasília", "Fortaleza"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal impacto do desmatamento na biodiversidade da Mata Atlântica?",
+                    alternativas: ["Extinção de espécies endêmicas", "Aumento de pragas", "Melhoria do solo", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual lei protege a Mata Atlântica?",
+                    alternativas: ["Código Florestal", "Lei da Mata Atlântica (2006)", "Política Nacional de Meio Ambiente", "Nenhuma"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual atividade econômica ameaça a Mata Atlântica hoje?",
+                    alternativas: ["Especulação imobiliária", "Pecuária extensiva", "Cultivo de soja", "Turismo"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal rio que depende da Mata Atlântica?",
+                    alternativas: ["Rio Amazonas", "Rio Tietê", "Rio São Francisco", "Rio Negro"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "O que são 'corredores ecológicos' na Mata Atlântica?",
+                    alternativas: ["Estradas", "Áreas que conectam fragmentos florestais", "Canais de irrigação", "Nenhum"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual estado brasileiro tem mais remanescentes de Mata Atlântica?",
+                    alternativas: ["São Paulo", "Bahia", "Paraná", "Rio Grande do Sul"],
+                    resposta: 2
+                },
+                {
+                    pergunta: "Qual é o principal desafio para restaurar a Mata Atlântica?",
+                    alternativas: ["Falta de incentivos financeiros", "Excesso de chuvas", "Solo infértil", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual projeto internacional ajuda a conservar a Mata Atlântica?",
+                    alternativas: ["PACTO pela Restauração da Mata Atlântica", "Fundo Amazônia", "Programa Cerrado Sustentável", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento no clima regional?",
+                    alternativas: ["Aumento de temperaturas e secas", "Mais chuvas", "Nenhum", "Redução de furacões"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual planta endêmica da Mata Atlântica é ameaçada?",
+                    alternativas: ["Pau-brasil", "Eucalipto", "Soja", "Cana-de-açúcar"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal técnica de desmatamento ilegal na Mata Atlântica?",
+                    alternativas: ["Corte raso", "Queimadas controladas", "Mineração subterrânea", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual unidade de conservação protege a Mata Atlântica?",
+                    alternativas: ["Parque Nacional da Tijuca", "Reserva Extrativista Chico Mendes", "Parque Nacional do Pantanal", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal motivo para proteger a Mata Atlântica?",
+                    alternativas: ["Abastecimento de água para cidades", "Produção de carne", "Expansão agrícola", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual país ajudou a destruir a Mata Atlântica no período colonial?",
+                    alternativas: ["Portugal", "Espanha", "Holanda", "França"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a meta de restauração da Mata Atlântica até 2030?",
+                    alternativas: ["5%", "15%", "50%", "100%"],
+                    resposta: 1
+                }
+            ],
+            caatinga: [
+                {
+                    pergunta: "A Caatinga é um bioma exclusivo de qual país?",
+                    alternativas: ["Brasil", "Argentina", "México", "Chile"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal ameaça à Caatinga?",
+                    alternativas: ["Desertificação", "Enchentes", "Vulcões", "Furacões"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual atividade humana mais desmata a Caatinga?",
+                    alternativas: ["Extração de lenha para carvão", "Plantio de soja", "Turismo", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual animal símbolo da Caatinga está ameaçado?",
+                    alternativas: ["Ararinha-azul (extinta na natureza)", "Onça-pintada", "Boto-cor-de-rosa", "Mico-leão-dourado"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal impacto do desmatamento no solo da Caatinga?",
+                    alternativas: ["Erosão e perda de fertilidade", "Aumento de nutrientes", "Nenhum", "Surgimento de lagos"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual projeto tenta combater a desertificação na Caatinga?",
+                    alternativas: ["Programa ActionAid", "Fundo Amazônia", "PACTO pela Mata Atlântica", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual estado brasileiro tem a maior área de Caatinga?",
+                    alternativas: ["Bahia", "Ceará", "Rio Grande do Norte", "Minas Gerais"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "O que é 'desertificação'?",
+                    alternativas: ["Degradação do solo até virar deserto", "Formação de dunas naturais", "Aumento de chuvas", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual planta típica da Caatinga é usada para medicina?",
+                    alternativas: ["Umbuzeiro", "Eucalipto", "Soja", "Cana-de-açúcar"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal rio da Caatinga?",
+                    alternativas: ["Rio São Francisco", "Rio Amazonas", "Rio Paraná", "Rio Tietê"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal clima da Caatinga?",
+                    alternativas: ["Semiárido", "Tropical úmido", "Polar", "Equatorial"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o impacto do desmatamento na fauna da Caatinga?",
+                    alternativas: ["Extinção de espécies adaptadas à seca", "Aumento de biodiversidade", "Nenhum", "Migração de animais para cidades"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual técnica agrícola é sustentável na Caatinga?",
+                    alternativas: ["Agricultura de sequeiro", "Irrigação intensiva", "Queimadas", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal produto ilegal extraído da Caatinga?",
+                    alternativas: ["Carvão vegetal", "Ouro", "Petróleo", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual unidade de conservação protege a Caatinga?",
+                    alternativas: ["Parque Nacional da Serra da Capivara", "Reserva Mamirauá", "Parque Nacional do Iguaçu", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal desafio para conservar a Caatinga?",
+                    alternativas: ["Falta de políticas públicas", "Excesso de chuvas", "Solo muito fértil", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o impacto do aquecimento global na Caatinga?",
+                    alternativas: ["Aumento da desertificação", "Mais chuvas", "Nenhum", "Surgimento de geleiras"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual animal é um 'bioindicador' de saúde da Caatinga?",
+                    alternativas: ["Tatu-bola", "Onça-pintada", "Arara-azul", "Boto-cor-de-rosa"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal fonte de energia explorada na Caatinga?",
+                    alternativas: ["Energia eólica", "Hidrelétricas", "Nuclear", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal ação para combater o desmatamento na Caatinga?",
+                    alternativas: ["Fiscalização contra o carvão ilegal", "Expansão da soja", "Turismo predatório", "Nenhum"],
+                    resposta: 0
+                },
+                { 
+                    pergunta: "Qual é o principal tipo de solo da Caatinga?",
+                    alternativas: ["Raso e pedregoso", "Profundo e fértil", "Argiloso", "Arenoso"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal técnica agrícola tradicional na Caatinga?",
+                    alternativas: ["Roça de toco", "Agricultura irrigada", "Plantio direto", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal risco climático para a Caatinga?",
+                    alternativas: ["Secas prolongadas", "Enchentes", "Furacões", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o animal símbolo da Caatinga?",
+                    alternativas: ["Asa-branca", "Onça-pintada", "Arara-azul", "Tatu-bola"],
+                    resposta: 3
+                },
+                {
+                    pergunta: "Qual é a principal fonte de energia renovável na Caatinga?",
+                    alternativas: ["Energia eólica", "Energia solar", "Biomassa", "Hidrelétrica"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual é o principal desafio para o abastecimento de água na Caatinga?",
+                    alternativas: ["Irregularidade das chuvas", "Poluição dos rios", "Falta de infraestrutura", "Todos os anteriores"],
+                    resposta: 3
+                },
+                {
+                    pergunta: "Qual é a principal planta medicinal da Caatinga?",
+                    alternativas: ["Jurema-preta", "Eucalipto", "Soja", "Cana-de-açúcar"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal tipo de mineração na Caatinga?",
+                    alternativas: ["Gesso", "Ouro", "Ferro", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal projeto de convivência com o semiárido?",
+                    alternativas: ["Cisternas", "Transposição do São Francisco", "Irrigação pesada", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal festa tradicional da Caatinga?",
+                    alternativas: ["São João", "Carnaval", "Festa da Uva", "Nenhuma"],
+                    resposta: 0
+                }
+            ],
+            pampa: [
+                {
+                    pergunta: "Qual é o principal tipo de solo do Pampa?",
+                    alternativas: ["Latossolo", "Arenoso", "Rochoso", "Vulcânico"],
+                    resposta: 1
+                },
+                {
+                    pergunta: "Qual ave típica do Pampa está ameaçada pelo desmatamento?",
+                    alternativas: ["Noivinha-de-rabo-preto", "Arara-azul", "Tucano", "Beija-flor"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o impacto da silvicultura (eucalipto/pinus) no Pampa?",
+                    alternativas: ["Reduz a biodiversidade local", "Melhora a fertilidade do solo", "Aumenta as chuvas", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal conflito ambiental no Pampa?",
+                    alternativas: ["Expansão da soja sobre campos nativos", "Mineração ilegal", "Turismo predatório", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual projeto ameaça o Pampa com barragens?",
+                    alternativas: ["Hidrelétrica de Garabi", "Transposição do São Francisco", "Canal do Sertão", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal ameaça à flora do Pampa?",
+                    alternativas: ["Espécies invasoras (como o capim-annoni)", "Queimadas naturais", "Geadas", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal rio que delimita o Pampa no Brasil?",
+                    alternativas: ["Rio Quaraí", "Rio Amazonas", "Rio Paraná", "Rio São Francisco"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal instrumento legal para proteger o Pampa?",
+                    alternativas: ["Código Florestal", "Lei da Mata Atlântica", "Política Nacional de Desertificação", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal desafio para pesquisas no Pampa?",
+                    alternativas: ["Falta de financiamento", "Excesso de chuvas", "Solo infértil", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal característica climática do Pampa?",
+                    alternativas: ["Estações bem definidas (invernos frios e verões quentes)", "Clima equatorial úmido", "Desertificação", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal atividade econômica tradicional do Pampa?",
+                    alternativas: ["Pecuária extensiva", "Agricultura mecanizada", "Mineração", "Turismo"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal conflito ambiental no Pampa?",
+                    alternativas: ["Expansão da soja sobre campos nativos", "Mineração", "Turismo predatório", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal ave migratória do Pampa?",
+                    alternativas: ["Marreca-piadeira", "Quero-quero", "Garça-branca", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal tipo de vegetação do Pampa?",
+                    alternativas: ["Campos naturais", "Florestas densas", "Cerrados", "Nenhuma"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal rio do Pampa gaúcho?",
+                    alternativas: ["Rio Jaguarão", "Rio Amazonas", "Rio São Francisco", "Rio Paraná"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal impacto do cultivo de eucalipto no Pampa?",
+                    alternativas: ["Redução da biodiversidade", "Aumento das chuvas", "Melhoria do solo", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal ameaça à fauna do Pampa?",
+                    alternativas: ["Atropelamentos em estradas", "Caça predatória", "Mudanças climáticas", "Todos"],
+                    resposta: 3
+                },
+                {
+                    pergunta: "Qual é o principal instrumento de proteção do Pampa?",
+                    alternativas: ["Unidades de Conservação", "Leis estaduais", "Acordos internacionais", "Nenhum"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é a principal cultura agrícola no Pampa?",
+                    alternativas: ["Arroz", "Soja", "Milho", "Trigo"],
+                    resposta: 0
+                },
+                {
+                    pergunta: "Qual é o principal desafio para pesquisas no Pampa?",
+                    alternativas: ["Falta de financiamento", "Falta de interesse", "Dificuldade de acesso", "Nenhum"],
+                    resposta: 0
+                }
+            ],
+
+pantanal: [
+    {
+        pergunta: "Qual é o principal impacto da pecuária extensiva no Pantanal?",
+        alternativas: ["Compactação do solo e erosão", "Aumento da biodiversidade", "Melhoria da qualidade da água", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal predador do Pantanal ameaçado pelo desmatamento?",
+        alternativas: ["Onça-pintada", "Jacaré", "Sucuri", "Tamanduá"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal rio que regula o ciclo de cheias no Pantanal?",
+        alternativas: ["Rio Paraguai", "Rio Amazonas", "Rio São Francisco", "Rio Paraná"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal desafio para o turismo sustentável no Pantanal?",
+        alternativas: ["Fiscalização de atividades ilegais", "Falta de atrativos", "Excesso de chuvas", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal projeto de infraestrutura que ameaça o Pantanal?",
+        alternativas: ["Hidrovia Paraguai-Paraná", "Ferrogrão", "Transposição do São Francisco", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal impacto das mudanças climáticas no Pantanal?",
+        alternativas: ["Secas prolongadas e incêndios", "Aumento de enchentes", "Redução da temperatura", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é a principal ave símbolo do Pantanal?",
+        alternativas: ["Tuiuiú", "Arara-azul", "Garça-branca", "Beija-flor"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal acordo internacional para proteger o Pantanal?",
+        alternativas: ["Convenção de Ramsar", "Acordo de Paris", "Protocolo de Kyoto", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal desafio para combater incêndios no Pantanal?",
+        alternativas: ["Logística em áreas remotas", "Falta de combustível (vegetação)", "Excesso de umidade", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é a principal iniciativa de conservação liderada por ONGs no Pantanal?",
+        alternativas: ["Aliança pelo Pantanal", "Fundo Amazônia", "PACTO pela Mata Atlântica", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é a principal ameaça às áreas alagadas do Pantanal?",
+        alternativas: ["Assoreamento dos rios", "Excesso de chuvas", "Frio intenso", "Nenhuma das anteriores"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o período de cheias no Pantanal?",
+        alternativas: ["Outubro a março", "Abril a setembro", "Julho a dezembro", "Não tem período definido"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal peixe do Pantanal importante economicamente?",
+        alternativas: ["Pintado", "Dourado", "Pacu", "Todos os anteriores"],
+        resposta: 3
+    },
+    {
+        pergunta: "O que são 'corixos' no Pantanal?",
+        alternativas: ["Canais de água temporários", "Árvores típicas", "Animais aquáticos", "Nenhuma das anteriores"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal desafio para a pesca sustentável no Pantanal?",
+        alternativas: ["Fiscalização da pesca predatória", "Falta de peixes", "Excesso de turistas", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal tipo de vegetação aquática no Pantanal?",
+        alternativas: ["Aguapés", "Buritis", "Ipês", "Bambus"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o maior risco ambiental para o Pantanal atualmente?",
+        alternativas: ["Queimadas", "Poluição industrial", "Turismo excessivo", "Nenhum"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual porcentagem do Pantanal fica em território boliviano?",
+        alternativas: ["10%", "20%", "30%", "Nenhuma"],
+        resposta: 1
+    },
+    {
+        pergunta: "Qual é o principal rio afluente do Paraguai no Pantanal?",
+        alternativas: ["Rio Cuiabá", "Rio São Francisco", "Rio Amazonas", "Rio Paraná"],
+        resposta: 0
+    },
+    {
+        pergunta: "Qual é o principal projeto de conservação do Pantanal?",
+        alternativas: ["Instituto Homem Pantaneiro", "Projeto Tamar", "Fundo Amazônia", "Nenhum"],
+        resposta: 0
+    }
+]
+};
+
+        // Elementos do DOM
+        const botaoComecar = document.getElementById("botãoComeçar");
+        const areaCartas = document.getElementById("areaCartas");
+        const parteBotaoReiniciar = document.getElementById("parteBotaoReiniciar");
+        const parteBotaoVoltar = document.getElementById("parteBotaoVoltar");
+        const tituloDoJogo = document.getElementById("títuloDoJogo");
+        const tituloCartas = document.getElementById("títuloCartas");
+        const perguntaContainer = document.getElementById("perguntaContainer");
+        const perguntaTexto = document.getElementById("perguntaTexto");
+        const alternativasContainer = document.getElementById("alternativasContainer");
+
+        // Event listeners
+        botaoComecar.addEventListener("click", comecarJogo);
+
+        function comecarJogo() {
+            botaoComecar.style.display = "none";
+            areaCartas.style.display = "flex";
+            parteBotaoReiniciar.style.display = "block";
+            parteBotaoVoltar.style.display = "block";
+            tituloDoJogo.style.display = "none";
+            tituloCartas.style.display = "block";
+        }
+
+        function reiniciarJogo() {
+            location.reload();
+        }
+
+        function voltarInicio() {
+            botaoComecar.style.display = "block";
+            areaCartas.style.display = "none";
+            parteBotaoReiniciar.style.display = "none";
+            parteBotaoVoltar.style.display = "none";
+            tituloDoJogo.style.display = "block";
+            tituloCartas.style.display = "none";
+            fecharPergunta();
+        }
+
+        function mostrarPergunta(biomaIndex) {
+            const biomas = ["amazonia", "cerrado", "pantanal", "caatinga", "pampa", "mata"];
+            const biomaSelecionado = biomas[biomaIndex];
+            const perguntasDoBioma = perguntasPorBioma[biomaSelecionado];
+            
+            const perguntaAtual = perguntasDoBioma[Math.floor(Math.random() * perguntasDoBioma.length)];
+            
+            const alternativasEmbaralhadas = [...perguntaAtual.alternativas];
+            const respostaCorreta = alternativasEmbaralhadas[perguntaAtual.resposta];
+            
+            for (let i = alternativasEmbaralhadas.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [alternativasEmbaralhadas[i], alternativasEmbaralhadas[j]] = [alternativasEmbaralhadas[j], alternativasEmbaralhadas[i]];
+            }
+            
+            const novaResposta = alternativasEmbaralhadas.indexOf(respostaCorreta);
+            
+            perguntaTexto.textContent = perguntaAtual.pergunta;
+            alternativasContainer.innerHTML = "";
+            
+            alternativasEmbaralhadas.forEach((alternativa, index) => {
+                const botaoAlternativa = document.createElement("div");
+                botaoAlternativa.className = "alternativa";
+                botaoAlternativa.textContent = alternativa;
+                botaoAlternativa.onclick = () => verificarResposta(index, novaResposta, biomaIndex);
+                alternativasContainer.appendChild(botaoAlternativa);
+            });
+            
+            perguntaContainer.style.display = "block";
+        }
+
+        function verificarResposta(respostaIndex, respostaCorreta, biomaIndex) {
+            const alternativas = document.querySelectorAll(".alternativa");
+            const respostaClicada = alternativas[respostaIndex];
+            const contadores = document.querySelectorAll(".contador");
+            const cartas = document.querySelectorAll(".carta");
+
+            if (respostaIndex === respostaCorreta) {
+                respostaClicada.style.backgroundColor = "#4CAF50";
+                alternativas.forEach(alt => {
+                    alt.style.pointerEvents = "none";
+                });
+
+                // Atualiza o contador
+                const contadorAtual = contadores[biomaIndex];
+                let numeroAtual = parseInt(contadorAtual.textContent);
+                numeroAtual = numeroAtual > 0 ? numeroAtual - 1 : 0;
+                contadorAtual.textContent = numeroAtual;
+
+                // Desativa a carta visualmente se chegou a zero
+                if (numeroAtual <= 0) {
+                    cartas[biomaIndex].classList.add("carta-desativada");
+                }
+            } else {
+                respostaClicada.style.backgroundColor = "#f44336";
+            }
+        }
+
+        function fecharPergunta() {
+            perguntaContainer.style.display = "none";
+        }
+    </script>
+</body>
+</html>
